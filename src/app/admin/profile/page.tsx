@@ -17,7 +17,7 @@ type ProfileRow = {
   headline: string | null;
   bio: string | null;
   location: string | null;
-  socials: { github?: string; linkedin?: string; email?: string; website?: string; cal?: string } | null;
+  socials: { github?: string; linkedin?: string; email?: string; phone?: string; website?: string; cal?: string } | null;
   system_prompt: string | null;
   resume_url: string | null;
   site: SiteContent | null;
@@ -179,7 +179,7 @@ export default function AdminProfilePage() {
           site content
         </p>
         <div className="space-y-2.5">
-          <Field label="Hero tagline (small text above NEXUS)">
+          <Field label="Tagline">
             <input
               value={site.tagline ?? ""}
               onChange={(e) => setProfile({ ...profile, site: { ...site, tagline: e.target.value } })}
@@ -229,6 +229,9 @@ export default function AdminProfilePage() {
           </Field>
           <Field label="Email">
             <input value={socials.email ?? ""} onChange={(e) => setProfile({ ...profile, socials: { ...socials, email: e.target.value } })} className={inputCls} />
+          </Field>
+          <Field label="Phone">
+            <input value={socials.phone ?? ""} onChange={(e) => setProfile({ ...profile, socials: { ...socials, phone: e.target.value } })} className={inputCls} />
           </Field>
           <Field label="Cal.com booking link">
             <input value={socials.cal ?? ""} onChange={(e) => setProfile({ ...profile, socials: { ...socials, cal: e.target.value } })} className={inputCls} placeholder="https://cal.com/yourname" />

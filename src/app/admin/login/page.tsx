@@ -42,7 +42,7 @@ export default function AdminLoginPage() {
             <Cpu className="h-5 w-5" />
           </div>
           <h1 className="font-display text-lg font-semibold text-text">
-            NEXUS Admin
+            Vouchfolio Admin
           </h1>
           <p className="font-mono text-[11px] text-text-faint">
             sign in to manage your portfolio

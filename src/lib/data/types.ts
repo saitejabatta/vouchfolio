@@ -9,6 +9,7 @@ export type Profile = {
     github?: string;
     linkedin?: string;
     email?: string;
+    phone?: string;
     website?: string;
     cal?: string; // Cal.com booking link, e.g. https://cal.com/username
   };
@@ -19,6 +20,7 @@ export type Profile = {
     tagline?: string;
     subtitle?: string;
     suggestedPrompts?: string[];
+    education?: { degree: string; school: string; period: string; detail?: string }[];
   };
 };
 

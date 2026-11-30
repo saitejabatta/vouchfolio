@@ -105,7 +105,7 @@ export default function AnalyticsPage() {
 
       {stats.total === 0 ? (
         <div className="glass rounded-xl p-8 text-center font-mono text-sm text-text-muted">
-          No events yet. Go ask NEXUS a few questions, then come back.
+          No events yet. Go ask Vouchfolio a few questions, then come back.
         </div>
       ) : (
         <div className="grid gap-6 md:grid-cols-2">

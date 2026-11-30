@@ -37,11 +37,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     if (!loading && !isAdmin && !isLoginPage) router.replace("/admin/login");
   }, [loading, isAdmin, isLoginPage, router]);
 
-  if (isLoginPage) return <>{children}</>;
+  if (isLoginPage) return <div className="legacy">{children}</div>;
 
   if (loading) {
     return (
-      <main className="flex min-h-dvh items-center justify-center bg-bg-base">
+      <main className="legacy flex min-h-dvh items-center justify-center bg-bg-base">
         <p className="font-mono text-xs text-text-faint">checking session…</p>
       </main>
     );
@@ -50,11 +50,11 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   if (!isAdmin) return null; // redirecting
 
   return (
-    <div className="flex min-h-dvh bg-bg-base">
+    <div className="legacy flex min-h-dvh bg-bg-base">
       <aside className="flex w-56 shrink-0 flex-col border-r border-line px-3 py-5">
         <Link href="/" className="mb-6 flex items-center gap-2 px-2">
           <span className="font-display text-sm font-semibold tracking-widest text-text">
-            NEXUS
+            Vouchfolio
           </span>
           <span className="rounded border border-cyan/30 px-1.5 py-0.5 font-mono text-[9px] text-cyan">
             admin

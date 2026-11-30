@@ -1,5 +1,5 @@
-// NEXUS service worker — offline shell + runtime caching.
-const CACHE = "nexus-v1";
+// Vouchfolio service worker — offline shell + runtime caching.
+const CACHE = "vouchfolio-v1";
 const PRECACHE = ["/", "/manifest.webmanifest", "/icon.svg"];
 
 self.addEventListener("install", (event) => {

@@ -10,9 +10,7 @@ import type {
 /**
  * Data access layer.
  *
- * - Synchronous helpers (getPortfolio, getEnabledProjects, ...) return the
- *   local SEED — used by client components that need instant, no-fetch data
- *   (e.g. quick external links). They never touch the network.
+ * - `getPortfolio()` returns the local SEED, without touching the network.
  * - `loadPortfolio()` is the live source of truth: queries Supabase when
  *   configured (admin-editable content), falls back to SEED otherwise or on
  *   any failure. The RAG chat backend and the public /api/portfolio route
@@ -22,38 +20,6 @@ import type {
 /** Synchronous, client-safe content (the seed — not the live DB). */
 export function getPortfolio(): PortfolioData {
   return SEED;
-}
-
-export function getEnabledProjects(): Project[] {
-  return SEED.projects
-    .filter((p) => p.enabled)
-    .sort((a, b) => a.sortOrder - b.sortOrder);
-}
-
-export function getProjectsByCategory(category: ProjectCategory): Project[] {
-  return getEnabledProjects().filter((p) => p.category === category);
-}
-
-export function getProjectBySlug(slug: string): Project | undefined {
-  return SEED.projects.find((p) => p.slug === slug);
-}
-
-export function getSkillsByCategory(): Record<string, Skill[]> {
-  const out: Record<string, Skill[]> = {};
-  for (const s of SEED.skills) {
-    if (!s.enabled) continue;
-    (out[s.category] ??= []).push(s);
-  }
-  return out;
-}
-
-/** Counts shown on the knowledge-base tiles (seed-based, sync fallback). */
-export function getKnowledgeStats() {
-  return {
-    repositories: SEED.projects.filter((p) => p.enabled).length,
-    skills: SEED.skills.filter((s) => s.enabled).length,
-    experience: SEED.experience.length,
-  };
 }
 
 const isSupabaseServerConfigured = () =>

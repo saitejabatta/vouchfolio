@@ -2,14 +2,14 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "NEXUS — Sai Teja · AI Engineer",
-    short_name: "NEXUS",
+    name: "Vouchfolio: Sai Teja Batta",
+    short_name: "Vouchfolio",
     description:
-      "An AI portfolio you can talk to. Ask anything and watch the RAG pipeline think in real time.",
+      "A machine learning portfolio where every claim comes with a source.",
     start_url: "/",
     display: "standalone",
-    background_color: "#05070d",
-    theme_color: "#05070d",
+    background_color: "#e9eeea",
+    theme_color: "#e9eeea",
     orientation: "portrait-primary",
     categories: ["portfolio", "productivity", "developer"],
     icons: [

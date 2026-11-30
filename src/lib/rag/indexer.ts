@@ -1,4 +1,5 @@
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import { portfolioDocs, type SourceDoc } from "@/lib/data/documents";
 import { loadPortfolio } from "@/lib/data/repository";
 import { EMBED_DIMS, EMBED_MODEL, embedDocuments } from "./embed";
 
@@ -9,13 +10,6 @@ import { EMBED_DIMS, EMBED_MODEL, embedDocuments } from "./embed";
  * Rebuilds are blue/green: the new batch is fully written before the old one
  * is deleted, so the chat never queries a half-built (or empty) index.
  */
-
-type SourceDoc = {
-  sourceType: "profile" | "project" | "skill" | "experience" | "repo_readme" | "resume";
-  sourceRef: string;
-  title: string;
-  content: string;
-};
 
 export type IndexReport = {
   documents: number;
@@ -90,7 +84,7 @@ async function fetchReadme(repoUrl: string): Promise<string | null> {
   const res = await fetch(`https://api.github.com/repos/${owner}/${repo.replace(/\.git$/, "")}/readme`, {
     headers: {
       accept: "application/vnd.github.raw+json",
-      "user-agent": "nexus-indexer",
+      "user-agent": "vouchfolio-indexer",
       ...(process.env.GITHUB_TOKEN ? { authorization: `Bearer ${process.env.GITHUB_TOKEN}` } : {}),
     },
   });
@@ -120,76 +114,9 @@ export async function extractResumeText(url: string): Promise<string> {
 }
 
 async function collectSources(skipped: string[]): Promise<SourceDoc[]> {
-  const { profile, projects, skills, experience } = await loadPortfolio();
-  const docs: SourceDoc[] = [];
-
-  docs.push({
-    sourceType: "profile",
-    sourceRef: "profile",
-    title: `About ${profile.name}`,
-    content: [
-      `${profile.name} — ${profile.headline}`,
-      profile.location ? `Based in ${profile.location}.` : "",
-      profile.bio,
-      Object.entries(profile.socials ?? {})
-        .filter(([, v]) => v)
-        .map(([k, v]) => `${k}: ${v}`)
-        .join("\n"),
-    ]
-      .filter(Boolean)
-      .join("\n\n"),
-  });
-
-  for (const p of projects) {
-    docs.push({
-      sourceType: "project",
-      sourceRef: p.title,
-      title: p.title,
-      content: [
-        `Project: ${p.title} (${p.status}, ${p.category})`,
-        p.summary,
-        p.techStack.length ? `Tech stack: ${p.techStack.join(", ")}` : "",
-        p.descriptionMd,
-        p.features?.length ? `Features:\n${p.features.map((f) => `- ${f}`).join("\n")}` : "",
-        p.challengesMd && `Challenges:\n${p.challengesMd}`,
-        p.learningsMd && `Learnings:\n${p.learningsMd}`,
-        p.impactMd && `Impact:\n${p.impactMd}`,
-        p.liveUrl && `Live: ${p.liveUrl}`,
-        p.repoUrl && `Repo: ${p.repoUrl}`,
-      ]
-        .filter(Boolean)
-        .join("\n\n"),
-    });
-  }
-
-  const byCategory = new Map<string, string[]>();
-  for (const s of skills) {
-    const line = `${s.name} (proficiency ${s.proficiency}/5${s.years ? `, ${s.years} yrs` : ""})`;
-    byCategory.set(s.category, [...(byCategory.get(s.category) ?? []), line]);
-  }
-  for (const [category, lines] of byCategory) {
-    docs.push({
-      sourceType: "skill",
-      sourceRef: `skills:${category}`,
-      title: `${category} skills`,
-      content: `Skills — ${category}:\n${lines.map((l) => `- ${l}`).join("\n")}`,
-    });
-  }
-
-  for (const e of experience) {
-    docs.push({
-      sourceType: "experience",
-      sourceRef: `${e.role} @ ${e.org}`,
-      title: `${e.role} @ ${e.org}`,
-      content: [
-        `${e.role} at ${e.org} (${e.type}${e.startDate ? `, ${e.startDate} – ${e.endDate ?? "present"}` : ""})`,
-        e.summaryMd,
-        e.highlights.length ? e.highlights.map((h) => `- ${h}`).join("\n") : "",
-      ]
-        .filter(Boolean)
-        .join("\n\n"),
-    });
-  }
+  const data = await loadPortfolio();
+  const { profile, projects } = data;
+  const docs = portfolioDocs(data);
 
   const repos = [...new Set(projects.map((p) => p.repoUrl).filter((u): u is string => !!u))];
   const readmes = await Promise.all(repos.map((u) => fetchReadme(u).catch(() => null)));

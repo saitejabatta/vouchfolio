@@ -1,4 +1,4 @@
-import { getPortfolio } from "@/lib/data/repository";
+import { loadPortfolio } from "@/lib/data/repository";
 
 export const runtime = "nodejs";
 
@@ -31,13 +31,13 @@ export async function POST(req: Request) {
     try {
       const { Resend } = await import("resend");
       const resend = new Resend(process.env.RESEND_API_KEY);
-      const ownerEmail = getPortfolio().profile.socials.email;
+      const ownerEmail = (await loadPortfolio()).profile.socials.email;
       await resend.emails.send({
-        from: process.env.RESEND_FROM_EMAIL || "NEXUS <onboarding@resend.dev>",
+        from: process.env.RESEND_FROM_EMAIL || "Vouchfolio <onboarding@resend.dev>",
         to: ownerEmail ? [ownerEmail] : [],
         replyTo: email,
-        subject: `New NEXUS lead: ${name}`,
-        text: `${name} (${email}) reached out via NEXUS.\n\nMessage: ${message || "(none)"}\n\nThey were asking: "${lead.query}"`,
+        subject: `New Vouchfolio lead: ${name}`,
+        text: `${name} (${email}) reached out via Vouchfolio.\n\nMessage: ${message || "(none)"}\n\nThey were asking: "${lead.query}"`,
       });
     } catch (err) {
       console.error("[lead] Resend send failed:", err);

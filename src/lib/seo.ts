@@ -1,4 +1,4 @@
-import { getPortfolio } from "@/lib/data/repository";
+import { loadPortfolio } from "@/lib/data/repository";
 
 /** Canonical site URL. Set NEXT_PUBLIC_SITE_URL in production (Vercel domain). */
 export const SITE_URL =
@@ -6,8 +6,8 @@ export const SITE_URL =
   "https://battasaiteja.dev";
 
 /** JSON-LD Person + WebSite structured data for rich search results. */
-export function personJsonLd() {
-  const { profile, skills } = getPortfolio();
+export async function personJsonLd() {
+  const { profile, skills } = await loadPortfolio();
   const { github, linkedin, website } = profile.socials;
   return {
     "@context": "https://schema.org",
