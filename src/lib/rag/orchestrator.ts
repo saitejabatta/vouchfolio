@@ -2,7 +2,7 @@ import { loadPortfolio } from "@/lib/data/repository";
 import { hasModel, streamModel } from "@/lib/llm/provider";
 import { loadCorpus } from "./corpus";
 import { buildPrompt, SentenceBuffer, SYSTEM_RULES, verifySentence } from "./grounding";
-import { embedQuestion, fuse, lexicalSearch, locate, select, vectorSearch, type Hit } from "./retriever";
+import { embedQuestion, fuse, labelled, lexicalSearch, locate, preferAsked, select, vectorSearch, type Hit } from "./retriever";
 import { routeQuery, type FixedIntent } from "./router";
 import { terms } from "./text";
 import { STAGES, type RagEvent, type StageId, type Strength } from "./types";
@@ -94,7 +94,7 @@ export async function answer(query: string, emit: Emit, signal: AbortSignal): Pr
   const fused = fuse(corpus, near, lexical);
   finish("fuse", near ? `${fused.length} candidates, two rankings` : `${fused.length} candidates, words only`, t);
   t = start("select", "Filtering");
-  const hits = select(fused);
+  const hits = select(preferAsked(fused, query));
   finish("select", `${hits.length} kept, ${fused.length - hits.length} dropped`, t);
   emit({
     type: "passages",
@@ -125,12 +125,13 @@ export async function answer(query: string, emit: Emit, signal: AbortSignal): Pr
   const writing = start("write", "Waiting for the model");
   const cited = new Set<number>();
   let accepted = 0, withheld = 0, declined = false, verifying: number | null = null, checkMs = 0;
+  const evidence = hits.map((h) => ({ title: labelled(h), excerpt: h.excerpt }));
   const buffer = new SentenceBuffer();
   const take = (sentences: string[]) => {
     for (const sentence of sentences) {
       verifying ??= start("verify", "Checking sentences");
       const c = performance.now();
-      const verdict = /^INSUFFICIENT\b/.test(sentence) ? null : verifySentence(sentence, hits);
+      const verdict = /^INSUFFICIENT\b/.test(sentence) ? null : verifySentence(sentence, evidence);
       checkMs += performance.now() - c;
       if (!verdict) declined = true;
       else if (!verdict.ok) {
@@ -148,7 +149,7 @@ export async function answer(query: string, emit: Emit, signal: AbortSignal): Pr
   let model = "";
   try {
     const system = `${SYSTEM_RULES}${profile.systemPrompt ? `\n\nVoice: ${profile.systemPrompt}` : ""}`;
-    for await (const part of streamModel(system, buildPrompt(query, hits), signal, (m) => (model = m))) take(buffer.push(part));
+    for await (const part of streamModel(system, buildPrompt(query, evidence), signal, (m) => (model = m))) take(buffer.push(part));
     take(buffer.flush());
     finish("write", model, writing);
   } catch (err) {

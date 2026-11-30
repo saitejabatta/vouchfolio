@@ -4,6 +4,10 @@ import type { Point } from "./types";
 
 export type Hit = { id: string; title: string; kind: string; excerpt: string; similarity: number | null; lexical: number; score: number };
 
+/** What a passage is, in words a visitor would use. */
+const KIND_WORDS: Record<string, string> = { project: "Project", repo_readme: "Project README", experience: "Experience", skill: "Skills", education: "Education" };
+export const labelled = (p: { kind: string; title: string }) => [KIND_WORDS[p.kind], p.title].filter(Boolean).join(": ");
+
 /** Names are in every source, so leaving the owner's in pulls matches toward nothing in particular. */
 const withoutOwner = (q: string) => q.replace(/\b(Sai(?:\s+Teja)?(?:\s+Batta)?)(?:['’]s)?\b\s*/gi, "").trim() || q;
 
@@ -22,7 +26,7 @@ export async function vectorSearch(vector: number[]): Promise<Map<string, number
 }
 
 export function lexicalSearch(corpus: Corpus, query: string): Map<string, number> {
-  const score = lexicalScorer(corpus.passages.map((p) => ({ id: p.id, text: `${p.title} ${p.excerpt}` })), query);
+  const score = lexicalScorer(corpus.passages.map((p) => ({ id: p.id, text: `${labelled(p)} ${p.excerpt}` })), query);
   return new Map(corpus.passages.map((p) => [p.id, score(p.id)] as const).filter(([, s]) => s > 0).sort((a, b) => b[1] - a[1]).slice(0, CANDIDATES));
 }
 
@@ -40,6 +44,13 @@ export function fuse(corpus: Corpus, vector: Map<string, number> | null, lexical
 export const MIN_SIMILARITY = 0.6;
 export const MIN_LEXICAL = 0.35;
 const MAX_PASSAGES = 6;
+
+/** A question about one kind of thing looks there first. */
+const ASKS: [RegExp, string[]][] = [[/\bprojects?\b/i, ["project", "repo_readme"]]];
+export function preferAsked(hits: Hit[], query: string): Hit[] {
+  const kinds = ASKS.find(([p]) => p.test(query))?.[1];
+  return kinds ? [...hits].sort((a, b) => Number(kinds.includes(b.kind)) - Number(kinds.includes(a.kind))) : hits;
+}
 
 export function select(hits: Hit[]): Hit[] {
   const seen: string[] = [];
