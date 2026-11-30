@@ -1,6 +1,6 @@
 /** Gemini over REST, with a model chain and retries. Throws only when every model is down. */
 const MODEL_CHAIN = () =>
-  [process.env.GEMINI_MODEL, "gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash"].filter(
+  [process.env.GEMINI_MODEL, "gemini-3.5-flash-lite", "gemini-3.8-flash", "gemini-2.5-flash"].filter(
     (m, i, all): m is string => !!m && all.indexOf(m) === i,
   );
 const RETRYABLE = new Set([429, 500, 502, 503, 504]);

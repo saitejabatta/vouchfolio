@@ -37,7 +37,7 @@ export function fuse(corpus: Corpus, vector: Map<string, number> | null, lexical
     .sort((a, b) => b.score - a.score);
 }
 
-export const MIN_SIMILARITY = 0.55;
+export const MIN_SIMILARITY = 0.6;
 export const MIN_LEXICAL = 0.35;
 const MAX_PASSAGES = 6;
 

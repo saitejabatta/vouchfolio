@@ -29,8 +29,8 @@ async function fromIndex(): Promise<Corpus | null> {
 }
 
 /** The published passages. Without an index: the same content, word search only, and no map. */
-export async function loadCorpus(): Promise<Corpus> {
-  if (cache && Date.now() - cache.at < TTL) return cache.corpus;
+export async function loadCorpus(fresh = false): Promise<Corpus> {
+  if (!fresh && cache && Date.now() - cache.at < TTL) return cache.corpus;
   let corpus: Corpus | null = null;
   if (isIndexConfigured()) {
     corpus = await fromIndex().catch((err: Error) => {

@@ -61,7 +61,7 @@ export async function answer(query: string, emit: Emit, signal: AbortSignal): Pr
     return done("fixed", null);
   }
 
-  const corpus = await loadCorpus();
+  let corpus = await loadCorpus();
   let vector: number[] | null = null;
   let near: Map<string, number> | null = null;
   if (corpus.indexed) {
@@ -71,6 +71,9 @@ export async function answer(query: string, emit: Emit, signal: AbortSignal): Pr
       finish("embed", `${vector.length} dimensions`, t);
       t = start("vector", "pgvector, cosine distance");
       near = await vectorSearch(vector);
+      // The index was rebuilt since this server cached it: passage ids no longer line up.
+      const known = new Set(corpus.passages.map((p) => p.id));
+      if ([...near.keys()].some((id) => !known.has(id))) corpus = await loadCorpus(true);
       finish("vector", `${near.size} nearest of ${corpus.passages.length}`, t);
     } catch (err) {
       signal.throwIfAborted();
