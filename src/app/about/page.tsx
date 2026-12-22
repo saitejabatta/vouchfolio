@@ -38,7 +38,7 @@ export default async function AboutPage() {
         <p>It compares words, numbers and names, so it stops invented facts and inflated verbs. It can&apos;t judge meaning. Two true facts joined misleadingly could still pass, which is why every source is shown beside the answer.</p>
         <h2>The map</h2>
         <p>Each mark is a real passage, positioned by reducing its 768-number embedding to two with principal component analysis. Your question goes through the same projection. Two dimensions lose detail, so the ranking uses all 768.</p>
-        <p><a href="https://github.com/saitejabatta/nexus-portfolio">Read the code</a></p>
+        <p><a href="https://github.com/saitejabatta/vouchfolio">Read the code</a></p>
       </main>
       <Desk prompts={profile.site?.suggestedPrompts ?? []} />
     </DeskProvider>

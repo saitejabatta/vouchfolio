@@ -69,7 +69,7 @@ export const SEED: PortfolioData = {
       descriptionMd:
         "Every generated sentence is checked against the passage it cites before it reaches the page. Sentences that fail are withheld. Formerly called NEXUS.",
       liveUrl: "https://battasaiteja.dev",
-      repoUrl: "https://github.com/saitejabatta/nexus-portfolio",
+      repoUrl: "https://github.com/saitejabatta/vouchfolio",
       techStack: ["Python", "FastAPI", "Supabase", "pgvector", "Gemini", "Next.js", "TypeScript"],
       category: "ai", status: "production", complexity: 5, enabled: true, sortOrder: 4,
     },
