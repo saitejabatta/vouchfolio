@@ -3,13 +3,18 @@
 import { useEffect, useState } from "react";
 import { CheckCircle2, FileUp, Loader2, Save } from "lucide-react";
 import { getSupabaseBrowserClient } from "@/lib/supabase/client";
+import type { Profile } from "@/lib/data/types";
 import { cn } from "@/lib/utils";
 
-type SiteContent = {
-  tagline?: string;
-  subtitle?: string;
-  suggestedPrompts?: string[];
-};
+type SiteContent = NonNullable<Profile["site"]>;
+type Education = NonNullable<SiteContent["education"]>[number];
+
+const EDUCATION_FIELDS: { key: keyof Education; label: string; placeholder: string }[] = [
+  { key: "degree", label: "Degree", placeholder: "Master of Science in Data Science" },
+  { key: "school", label: "School", placeholder: "University of North Texas" },
+  { key: "period", label: "Dates", placeholder: "Aug 2024 – May 2026" },
+  { key: "detail", label: "Detail (optional)", placeholder: "GPA 3.83/4.0" },
+];
 
 type ProfileRow = {
   id: string;
@@ -70,6 +75,8 @@ export default function AdminProfilePage() {
 
   const save = async () => {
     if (!supabase || !profile) return;
+    const education = (profile.site?.education ?? []).filter((ed) => Object.values(ed).some((v) => v?.trim()));
+    if (education.some((ed) => !ed.degree.trim() || !ed.school.trim())) return setError("Each education entry needs a degree and a school.");
     setSaving(true);
     setError(null);
     const site: SiteContent = {
@@ -78,6 +85,7 @@ export default function AdminProfilePage() {
         .split("\n")
         .map((p) => p.trim())
         .filter(Boolean),
+      education,
     };
     const { error: err } = await supabase
       .from("profile")
@@ -134,7 +142,8 @@ export default function AdminProfilePage() {
   }
 
   const socials = profile.socials ?? {};
-  const site = profile.site ?? {};
+  const education = profile.site?.education ?? [];
+  const setEducation = (next: Education[]) => setProfile({ ...profile, site: { ...profile.site, education: next } });
 
   return (
     <main className="mx-auto max-w-2xl px-6 py-10">
@@ -179,21 +188,6 @@ export default function AdminProfilePage() {
           site content
         </p>
         <div className="space-y-2.5">
-          <Field label="Tagline">
-            <input
-              value={site.tagline ?? ""}
-              onChange={(e) => setProfile({ ...profile, site: { ...site, tagline: e.target.value } })}
-              className={inputCls}
-            />
-          </Field>
-          <Field label="Hero subtitle">
-            <textarea
-              rows={2}
-              value={site.subtitle ?? ""}
-              onChange={(e) => setProfile({ ...profile, site: { ...site, subtitle: e.target.value } })}
-              className={cn(inputCls, "resize-none")}
-            />
-          </Field>
           <Field label="Suggested prompt chips (one per line)">
             <textarea
               rows={5}
@@ -204,6 +198,39 @@ export default function AdminProfilePage() {
             />
           </Field>
         </div>
+      </section>
+
+      <section className="mb-6 rounded-xl border border-line bg-bg-elevated/50 p-4">
+        <p className="mb-3 font-mono text-[11px] uppercase tracking-widest text-cyan">education</p>
+        {education.map((ed, i) => (
+          <fieldset key={i} className="mb-4 grid gap-2.5 border-b border-line pb-4 sm:grid-cols-2">
+            <legend className="sr-only">Education entry {i + 1}</legend>
+            {EDUCATION_FIELDS.map((f) => (
+              <Field key={f.key} label={f.label}>
+                <input
+                  value={ed[f.key] ?? ""}
+                  placeholder={f.placeholder}
+                  onChange={(e) => setEducation(education.map((x, j) => (j === i ? { ...x, [f.key]: e.target.value } : x)))}
+                  className={inputCls}
+                />
+              </Field>
+            ))}
+            <button
+              type="button"
+              onClick={() => setEducation(education.filter((_, j) => j !== i))}
+              className="w-fit font-mono text-[11px] text-text-muted hover:text-danger"
+            >
+              remove
+            </button>
+          </fieldset>
+        ))}
+        <button
+          type="button"
+          onClick={() => setEducation([...education, { degree: "", school: "", period: "" }])}
+          className="font-mono text-xs text-cyan hover:underline"
+        >
+          + add education
+        </button>
       </section>
 
       <div className="space-y-2.5">

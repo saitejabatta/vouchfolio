@@ -21,8 +21,6 @@ export const SEED: PortfolioData = {
     systemPrompt:
       "You are the Vouchfolio assistant. You answer questions about Sai Teja Batta's work for recruiters and engineers: specific, plain, and honest about what the sources do not say.",
     site: {
-      tagline: "Every claim comes with a source",
-      subtitle: "Ask about my work. You get an answer, the passages it came from, and nothing the sources don't say.",
       suggestedPrompts: [
         "What did Sai build at JPMorgan Chase?",
         "How did Sai reduce hallucinations?",

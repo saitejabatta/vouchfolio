@@ -17,8 +17,6 @@ export type Profile = {
   resumeUrl?: string;
   /** Admin-editable site copy (hero text, suggested prompt chips). */
   site?: {
-    tagline?: string;
-    subtitle?: string;
     suggestedPrompts?: string[];
     education?: { degree: string; school: string; period: string; detail?: string }[];
   };
